@@ -55,6 +55,9 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (SchoolScheduler.isActive(this)) {
+            SchoolScheduler.tick(this)
+        }
         render()
     }
 
@@ -790,17 +793,30 @@ class MainActivity : Activity() {
         }
         col.addView(cp)
 
-        val cb = card("Фоновая активность и автозапуск", "Особенно важно на Origin OS, MIUI, HyperOS, OneUI")
-        cb.addView(tv("Чтобы система не усыпляла приложение:", 14f, true))
+        val cb = card("Фоновая активность и батарея", "Особенно важно на Origin OS, MIUI, HyperOS, OneUI")
+        val pm = getSystemService(android.os.PowerManager::class.java)
+        val batteryOk = pm?.isIgnoringBatteryOptimizations(packageName) == true
+        permissionStatusRow(
+            cb, batteryOk, "Без ограничений батареи",
+            "Чтобы система и режим энергосбережения не отключали уведомления после 5 урока"
+        ) {
+            val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+            try {
+                startActivity(direct)
+            } catch (e: Exception) {
+                openSafely(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            }
+        }
+        cb.addView(tv("Дополнительно для Origin OS:", 14f, true))
         cb.addView(hint("1. Включите «Автозапуск» в настройках приложения."))
-        cb.addView(hint("2. В разделе «Батарея» выберите «Без ограничений»."))
+        cb.addView(hint("2. В «Батарея» выберите «Неограниченное» / «Высокое фоновое потребление»."))
         cb.addView(hint("3. Зафиксируйте SleepTile в недавних приложениях (значок замочка)."))
         cb.addView(button("Настройки приложения", style = "normal") {
             openSafely(
                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
             )
         })
-        cb.addView(button("Оптимизация батареи", style = "normal") {
+        cb.addView(button("Список оптимизации батареи", style = "normal") {
             openSafely(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         })
         col.addView(cb)

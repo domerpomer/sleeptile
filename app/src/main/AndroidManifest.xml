@@ -16,6 +16,8 @@
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- Чтобы телефон не засыпал в момент остановки звука -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Исключение из оптимизации батареи (чтобы энергосбережение не глушило уроки) -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Без этой строки приложение не появится в списке «Доступ к режиму Не беспокоить» -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 

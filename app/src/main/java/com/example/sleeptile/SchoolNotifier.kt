@@ -102,7 +102,9 @@ object SchoolNotifier {
         try {
             val nm = ctx.getSystemService(NotificationManager::class.java)
             nm.notify(id, n)
-            if (ev.type == EvType.END && ev.next == null) {
+            if (ev.type == EvType.START) {
+                nm.cancel(ID_BREAK)
+            } else if (ev.type == EvType.END) {
                 nm.cancel(ID_LESSON)
             }
         } catch (e: Exception) {
